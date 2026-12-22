@@ -1,0 +1,258 @@
+{% extends 'base.html' %}
+
+{% block page_title %}Site Task Management{% endblock %}
+
+{% block content %}
+
+<div class="page-intro">
+    <div>
+        <h2>Site Task Management</h2>
+        <p>Assign, monitor and manage operational and safety activities.</p>
+    </div>
+    <span class="pill good">Task Management</span>
+</div>
+
+<!-- TASK OVERVIEW -->
+
+<div class="grid" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:14px;margin-bottom:20px;">
+
+    <div class="panel">
+        <small>Total Tasks</small>
+        <h2>{{ summary.total }}</h2>
+        <small>All assigned tasks</small>
+    </div>
+
+    <div class="panel">
+        <small>Pending</small>
+        <h2>{{ summary.pending }}</h2>
+        <small>Awaiting action</small>
+    </div>
+
+    <div class="panel">
+        <small>In Progress</small>
+        <h2>{{ summary.in_progress }}</h2>
+        <small>Currently active</small>
+    </div>
+
+    <div class="panel">
+        <small>Completed</small>
+        <h2>{{ summary.completed }}</h2>
+        <small>Successfully finished</small>
+    </div>
+
+    <div class="panel">
+        <small>High Priority</small>
+        <h2>{{ summary.high_priority }}</h2>
+        <small>Require attention</small>
+    </div>
+
+    <div class="panel">
+        <small>Overdue</small>
+        <h2>{{ summary.overdue }}</h2>
+        <small>Past due date</small>
+    </div>
+
+</div>
+
+<!-- CREATE TASK -->
+
+<div class="panel form-panel">
+
+    <h3>Create New Task</h3>
+    <p>Assign operational and safety responsibilities to site personnel.</p>
+
+    <form method="post" class="form-grid">
+
+        <label>
+            Task title
+            <input name="title" required placeholder="Enter task title">
+        </label>
+
+        <label>
+            Work site
+            <input name="site" placeholder="Enter site name">
+        </label>
+
+        <label>
+            Assignee
+            <input name="assignee" placeholder="Enter responsible person">
+        </label>
+
+        <label>
+            Priority
+            <select name="priority">
+                <option>High</option>
+                <option selected>Medium</option>
+                <option>Low</option>
+            </select>
+        </label>
+
+        <label>
+            Due date
+            <input type="date" name="due_date" min="{{ today }}">
+        </label>
+
+        <label>
+            Initial status
+            <select name="status">
+                <option selected>Pending</option>
+                <option>In Progress</option>
+                <option>Completed</option>
+            </select>
+        </label>
+
+        <label class="wide">
+            Task details
+            <textarea name="details" rows="3"
+                placeholder="Describe the task and required actions"></textarea>
+        </label>
+
+        <button class="btn">＋ Create Task</button>
+
+    </form>
+
+</div>
+
+<!-- TASK HISTORY -->
+
+<div class="panel">
+
+    <div class="panel-head">
+        <div>
+            <h3>Task Register</h3>
+            <p>Search, filter and update assigned tasks.</p>
+        </div>
+    </div>
+
+    <!-- SEARCH AND FILTER -->
+
+    <form method="get" class="form-grid" style="margin-bottom:20px;">
+
+        <label>
+            Search tasks
+            <input type="text" name="search"
+                value="{{ search }}"
+                placeholder="Search title, site or assignee">
+        </label>
+
+        <label>
+            Filter by status
+            <select name="status">
+                <option value="">All statuses</option>
+                <option value="Pending" {% if selected_status == 'Pending' %}selected{% endif %}>Pending</option>
+                <option value="In Progress" {% if selected_status == 'In Progress' %}selected{% endif %}>In Progress</option>
+                <option value="Completed" {% if selected_status == 'Completed' %}selected{% endif %}>Completed</option>
+            </select>
+        </label>
+
+        <label>
+            Filter by priority
+            <select name="priority">
+                <option value="">All priorities</option>
+                <option value="High" {% if selected_priority == 'High' %}selected{% endif %}>High</option>
+                <option value="Medium" {% if selected_priority == 'Medium' %}selected{% endif %}>Medium</option>
+                <option value="Low" {% if selected_priority == 'Low' %}selected{% endif %}>Low</option>
+            </select>
+        </label>
+
+        <button class="btn">Apply Filters</button>
+
+        <a href="{{ url_for('tasks') }}" class="btn btn-light">Clear Filters</a>
+
+    </form>
+
+    <!-- TASK TABLE -->
+
+    <div class="table-wrap">
+
+        <table>
+
+            <tr>
+                <th>TASK</th>
+                <th>SITE</th>
+                <th>ASSIGNEE</th>
+                <th>PRIORITY</th>
+                <th>DUE DATE</th>
+                <th>STATUS / UPDATE</th>
+            </tr>
+
+            {% for r in records %}
+
+            <tr>
+
+                <td>
+                    <b>{{ r.title }}</b>
+                    <small class="cell-sub">{{ r.details or 'No additional details' }}</small>
+                </td>
+
+                <td>{{ r.site or '—' }}</td>
+
+                <td>{{ r.assignee or 'Unassigned' }}</td>
+
+                <td>
+                    <span class="pill
+                    {{ 'bad' if r.priority == 'High'
+                    else 'warn' if r.priority == 'Medium'
+                    else 'good' }}">
+                        {{ r.priority }}
+                    </span>
+                </td>
+
+                <td>
+                    {{ r.due_date or '—' }}
+
+                    {% if r.due_date and r.due_date < today and r.status != 'Completed' %}
+                        <small class="cell-sub" style="color:#dc2626;">Overdue</small>
+                    {% endif %}
+                </td>
+
+                <td>
+
+                    <form method="post"
+                        action="{{ url_for('task_status', item_id=r.id) }}"
+                        class="inline-form">
+
+                        <select name="status">
+
+                            <option value="Pending"
+                                {% if r.status == 'Pending' %}selected{% endif %}>
+                                Pending
+                            </option>
+
+                            <option value="In Progress"
+                                {% if r.status == 'In Progress' %}selected{% endif %}>
+                                In Progress
+                            </option>
+
+                            <option value="Completed"
+                                {% if r.status == 'Completed' %}selected{% endif %}>
+                                Completed
+                            </option>
+
+                        </select>
+
+                        <button type="submit" class="text-btn">Save</button>
+
+                    </form>
+
+                </td>
+
+            </tr>
+
+            {% else %}
+
+            <tr>
+                <td colspan="6" class="empty">
+                    No tasks found. Create a new task or change your filters.
+                </td>
+            </tr>
+
+            {% endfor %}
+
+        </table>
+
+    </div>
+
+</div>
+
+{% endblock %}

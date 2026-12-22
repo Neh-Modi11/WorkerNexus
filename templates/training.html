@@ -1,0 +1,324 @@
+{% extends 'base.html' %}
+
+{% block page_title %}Training & Certifications{% endblock %}
+
+{% block content %}
+
+<!-- Page Header -->
+
+<div class="page-intro">
+    <div>
+        <h2>Training & Development</h2>
+        <p>Manage worker training programmes, safety inductions and certifications.</p>
+    </div>
+</div>
+
+<!-- Training Dashboard -->
+
+<div class="panel">
+
+    <div class="panel-head">
+        <div>
+            <h3>Training overview</h3>
+            <p>Current training programme statistics</p>
+        </div>
+
+        <span class="count-chip">
+            {{ summary.total }} Total Programmes
+        </span>
+    </div>
+
+    <div class="form-grid">
+
+        <div>
+            <p>Total programmes</p>
+            <h2>{{ summary.total }}</h2>
+            <small>All training programmes</small>
+        </div>
+
+        <div>
+            <p>Scheduled</p>
+            <h2>{{ summary.scheduled }}</h2>
+            <small>Awaiting commencement</small>
+        </div>
+
+        <div>
+            <p>In progress</p>
+            <h2>{{ summary.in_progress }}</h2>
+            <small>Currently ongoing</small>
+        </div>
+
+        <div>
+            <p>Completed</p>
+            <h2>{{ summary.completed }}</h2>
+            <small>Successfully completed</small>
+        </div>
+
+        <div>
+            <p>Overdue</p>
+            <h2>{{ summary.overdue }}</h2>
+            <small>Pending past due date</small>
+        </div>
+
+    </div>
+
+</div>
+
+<!-- Add Training Programme -->
+
+<div class="panel form-panel">
+
+    <h3>＋ Add training programme</h3>
+
+    <p>Register a new worker training or safety programme.</p>
+
+    <form method="post" class="form-grid">
+
+        <label>
+            Training title
+
+            <input
+                type="text"
+                name="title"
+                required
+                placeholder="Enter training programme title">
+        </label>
+
+        <label>
+            Training category
+
+            <select name="category" required>
+
+                {% for c in allowed_categories %}
+                <option value="{{ c }}">{{ c }}</option>
+                {% endfor %}
+
+            </select>
+        </label>
+
+        <label>
+            Due date
+
+            <input
+                type="date"
+                name="due_date"
+                min="{{ today }}">
+        </label>
+
+        <label>
+            Training status
+
+            <select name="status" required>
+
+                {% for s in allowed_statuses %}
+                <option value="{{ s }}"
+                    {% if s == 'Scheduled' %}selected{% endif %}>
+                    {{ s }}
+                </option>
+                {% endfor %}
+
+            </select>
+        </label>
+
+        <label class="wide">
+            Training notes
+
+            <textarea
+                name="notes"
+                rows="3"
+                placeholder="Enter programme details, objectives or additional information"></textarea>
+        </label>
+
+        <button class="btn" type="submit">
+            ＋ Add programme
+        </button>
+
+    </form>
+
+</div>
+
+<!-- Training Records -->
+
+<div class="panel">
+
+    <div class="panel-head">
+
+        <div>
+            <h3>Training programme register</h3>
+            <p>Search, monitor and update training records.</p>
+        </div>
+
+    </div>
+
+    <!-- Search and Filters -->
+
+    <form method="get" class="form-grid">
+
+        <label>
+            Search programme
+
+            <input
+                type="text"
+                name="q"
+                value="{{ search }}"
+                placeholder="Search training title or notes">
+        </label>
+
+        <label>
+            Category
+
+            <select name="category">
+
+                <option value="">All categories</option>
+
+                {% for c in allowed_categories %}
+                <option value="{{ c }}"
+                    {% if selected_category == c %}selected{% endif %}>
+                    {{ c }}
+                </option>
+                {% endfor %}
+
+            </select>
+        </label>
+
+        <label>
+            Status
+
+            <select name="status">
+
+                <option value="">All statuses</option>
+
+                {% for s in allowed_statuses %}
+                <option value="{{ s }}"
+                    {% if selected_status == s %}selected{% endif %}>
+                    {{ s }}
+                </option>
+                {% endfor %}
+
+            </select>
+        </label>
+
+        <button class="btn" type="submit">
+            Apply filters
+        </button>
+
+        <a class="btn btn-light"
+           href="{{ url_for('training') }}">
+            Reset filters
+        </a>
+
+    </form>
+
+    <!-- Training Table -->
+
+    <div class="table-wrap">
+
+        <table>
+
+            <tr>
+                <th>PROGRAMME</th>
+                <th>CATEGORY</th>
+                <th>DUE DATE</th>
+                <th>STATUS</th>
+                <th>UPDATE STATUS</th>
+            </tr>
+
+            {% for r in records %}
+
+            <tr>
+
+                <td>
+                    <b>{{ r.title }}</b>
+                    <small class="cell-sub">
+                        {{ r.notes or 'No additional notes' }}
+                    </small>
+                </td>
+
+                <td>
+                    {{ r.category }}
+                </td>
+
+                <td>
+
+                    {% if r.due_date %}
+
+                        {{ r.due_date }}
+
+                        {% if r.due_date < today and r.status != 'Completed' %}
+                            <small class="cell-sub" style="color:#dc2626;">
+                                Overdue
+                            </small>
+                        {% endif %}
+
+                    {% else %}
+
+                        —
+
+                    {% endif %}
+
+                </td>
+
+                <td>
+
+                    <span class="pill
+                        {% if r.status == 'Completed' %}
+                            good
+                        {% elif r.status == 'In Progress' %}
+                            warn
+                        {% else %}
+                            muted
+                        {% endif %}">
+
+                        {{ r.status }}
+
+                    </span>
+
+                </td>
+
+                <td>
+
+                    <form
+                        method="post"
+                        action="{{ url_for('training_status', item_id=r.id) }}"
+                        class="inline-form">
+
+                        <select name="status">
+
+                            {% for s in allowed_statuses %}
+
+                            <option value="{{ s }}"
+                                {% if r.status == s %}selected{% endif %}>
+                                {{ s }}
+                            </option>
+
+                            {% endfor %}
+
+                        </select>
+
+                        <button class="text-btn" type="submit">
+                            Save
+                        </button>
+
+                    </form>
+
+                </td>
+
+            </tr>
+
+            {% else %}
+
+            <tr>
+                <td colspan="5" class="empty">
+                    No training programmes found.
+                </td>
+            </tr>
+
+            {% endfor %}
+
+        </table>
+
+    </div>
+
+</div>
+
+{% endblock %}

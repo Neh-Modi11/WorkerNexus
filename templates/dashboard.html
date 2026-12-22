@@ -1,0 +1,242 @@
+{% extends 'base.html' %}
+
+{% block page_title %}Operations overview{% endblock %}
+
+{% block content %}
+
+<!-- Welcome section -->
+<div class="welcome">
+    <div>
+        <div class="eyebrow light">WORKFORCE CONTROL CENTER</div>
+        <h2>Good morning, {{ session.get('user','Admin') }} 👋</h2>
+        <p>Here’s what’s happening across your industrial sites today.</p>
+    </div>
+
+    <a class="btn btn-light" href="{{ url_for('reports') }}">
+        View reports ↗
+    </a>
+</div>
+
+
+<!-- Dashboard statistics -->
+<div class="stats-grid">
+
+    <article class="stat">
+        <div class="stat-top">
+            <span>Total workforce</span>
+            <span class="stat-icon blue">♙</span>
+        </div>
+        <strong>{{ stats.workers }}</strong>
+        <small>Registered workers</small>
+    </article>
+
+    <article class="stat">
+        <div class="stat-top">
+            <span>Active work sites</span>
+            <span class="stat-icon purple">⌂</span>
+        </div>
+        <strong>{{ stats.sites }}</strong>
+        <small>Currently operational</small>
+    </article>
+
+    <article class="stat">
+        <div class="stat-top">
+            <span>Open safety issues</span>
+            <span class="stat-icon orange">⚠</span>
+        </div>
+        <strong>{{ stats.incidents }}</strong>
+        <small>Require attention</small>
+    </article>
+
+    <article class="stat">
+        <div class="stat-top">
+            <span>Pending welfare</span>
+            <span class="stat-icon green">♡</span>
+        </div>
+        <strong>{{ stats.welfare }}</strong>
+        <small>Requests to review</small>
+    </article>
+
+</div>
+
+
+<!-- Compliance and quick actions -->
+<div class="dashboard-grid">
+
+    <article class="panel">
+
+        <div class="panel-head">
+            <div>
+                <h3>Safety compliance</h3>
+                <p>Overall PPE inspection status</p>
+            </div>
+
+            <a href="{{ url_for('ppe') }}">View details →</a>
+        </div>
+
+        <div class="compliance">
+
+            <div class="ring" style="--value:{{ ppe_rate }}">
+                <span>{{ ppe_rate }}<small>%</small></span>
+            </div>
+
+            <div>
+                <b>
+                    {{ 'Good progress' if ppe_rate >= 80 else 'Action required' }}
+                </b>
+
+                <p>
+                    {{ ppe_rate }}% of recorded PPE records have all listed
+                    items marked compliant.
+                </p>
+
+                <span class="legend">
+                    <i></i> Fully compliant records
+                </span>
+            </div>
+
+        </div>
+
+    </article>
+
+
+    <article class="panel">
+
+        <div class="panel-head">
+            <div>
+                <h3>Quick actions</h3>
+                <p>Common workforce tasks</p>
+            </div>
+        </div>
+
+        <div class="quick-actions">
+
+            <a href="{{ url_for('workers') }}">
+                <span>＋</span>
+                <div>
+                    <b>Add worker</b>
+                    <small>Register a team member</small>
+                </div>
+                <em>→</em>
+            </a>
+
+            <a href="{{ url_for('safety') }}">
+                <span>⚠</span>
+                <div>
+                    <b>Report incident</b>
+                    <small>Log a site safety issue</small>
+                </div>
+                <em>→</em>
+            </a>
+
+            <a href="{{ url_for('ppe') }}">
+                <span>⬡</span>
+                <div>
+                    <b>Update PPE check</b>
+                    <small>Record safety equipment</small>
+                </div>
+                <em>→</em>
+            </a>
+
+        </div>
+
+    </article>
+
+</div>
+
+
+<!-- Recent workforce and safety activity -->
+<div class="dashboard-grid lower">
+
+    <article class="panel">
+
+        <div class="panel-head">
+            <div>
+                <h3>Recent workforce</h3>
+                <p>Latest registered team members</p>
+            </div>
+
+            <a href="{{ url_for('workers') }}">All workers →</a>
+        </div>
+
+        <div class="table-wrap">
+
+            <table>
+
+                <tr>
+                    <th>WORKER</th>
+                    <th>ROLE</th>
+                    <th>SITE</th>
+                    <th>STATUS</th>
+                </tr>
+
+                {% for w in workers %}
+
+                <tr>
+                    <td><b>{{ w.name }}</b></td>
+                    <td>{{ w.role }}</td>
+                    <td>{{ w.site }}</td>
+
+                    <td>
+                        <span class="pill {{ 'good' if w.status == 'Active' else 'muted' }}">
+                            {{ w.status }}
+                        </span>
+                    </td>
+                </tr>
+
+                {% else %}
+
+                <tr>
+                    <td colspan="4" class="empty">
+                        No workers registered.
+                    </td>
+                </tr>
+
+                {% endfor %}
+
+            </table>
+
+        </div>
+
+    </article>
+
+
+    <article class="panel">
+
+        <div class="panel-head">
+            <div>
+                <h3>Safety activity</h3>
+                <p>Latest reported incidents</p>
+            </div>
+
+            <a href="{{ url_for('safety') }}">View all →</a>
+        </div>
+
+        {% for i in incidents %}
+
+        <div class="activity">
+
+            <span class="severity {{ i.severity|lower }}">!</span>
+
+            <div>
+                <b>{{ i.title }}</b>
+                <small>{{ i.site }} · {{ i.created_at }}</small>
+            </div>
+
+            <span class="pill {{ 'good' if i.status == 'Resolved' else 'warn' }}">
+                {{ i.status }}
+            </span>
+
+        </div>
+
+        {% else %}
+
+        <p class="empty">No incidents reported.</p>
+
+        {% endfor %}
+
+    </article>
+
+</div>
+
+{% endblock %}

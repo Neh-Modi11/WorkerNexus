@@ -1,0 +1,288 @@
+{% extends 'base.html' %}
+
+{% block page_title %}Workforce Announcements{% endblock %}
+
+{% block content %}
+
+<div class="page-intro">
+    <div>
+        <h2>Workforce Communication Center</h2>
+        <p>Publish, schedule and manage workplace notices.</p>
+    </div>
+</div>
+
+<!-- CREATE ANNOUNCEMENT -->
+
+<div class="panel form-panel">
+
+    <h3>＋ Create Announcement</h3>
+    <p>Share important information with your workforce.</p>
+
+    <form method="post" class="form-grid">
+
+        <label>
+            Announcement title
+            <input name="title" required
+                placeholder="Enter announcement title">
+        </label>
+
+        <label>
+            Priority
+            <select name="priority">
+                <option>General</option>
+                <option>Important</option>
+                <option>Emergency</option>
+            </select>
+        </label>
+
+        <label>
+            Target audience
+            <select name="audience">
+                <option>All</option>
+                <option>Workers</option>
+                <option>Builders</option>
+                <option>Safety Officers</option>
+                <option>Supervisors</option>
+            </select>
+        </label>
+
+        <label>
+            Work site
+            <input name="site"
+                placeholder="Enter site name or leave blank">
+        </label>
+
+        <label>
+            Publication date
+            <input type="date" name="publish_at">
+        </label>
+
+        <label>
+            Expiry date
+            <input type="date" name="expires_at">
+        </label>
+
+        <label class="wide">
+            Announcement message
+            <textarea name="message" rows="4" required
+                placeholder="Write your workplace announcement here..."></textarea>
+        </label>
+
+        <button class="btn">Publish Announcement</button>
+
+    </form>
+</div>
+
+<!-- ANNOUNCEMENT REGISTER -->
+
+<div class="panel">
+
+    <div class="panel-head">
+        <div>
+            <h3>Announcement Register</h3>
+            <p>Search, filter, edit and manage workplace notices.</p>
+        </div>
+    </div>
+
+    <!-- FILTERS -->
+
+    <form method="get" class="form-grid">
+
+        <label>
+            Search announcements
+            <input name="search" value="{{ search }}"
+                placeholder="Search title, message or site">
+        </label>
+
+        <label>
+            Priority
+            <select name="priority">
+                <option value="">All priorities</option>
+                {% for p in ['Emergency', 'Important', 'General'] %}
+                <option value="{{ p }}"
+                    {% if selected_priority == p %}selected{% endif %}>
+                    {{ p }}
+                </option>
+                {% endfor %}
+            </select>
+        </label>
+
+        <label>
+            Audience
+            <select name="audience">
+                <option value="">All audiences</option>
+                {% for a in ['All', 'Workers', 'Builders', 'Safety Officers', 'Supervisors'] %}
+                <option value="{{ a }}"
+                    {% if selected_audience == a %}selected{% endif %}>
+                    {{ a }}
+                </option>
+                {% endfor %}
+            </select>
+        </label>
+
+        <label>
+            Publication status
+            <select name="status">
+                <option value="">All statuses</option>
+                {% for s in ['Published', 'Scheduled', 'Expired'] %}
+                <option value="{{ s }}"
+                    {% if selected_status == s %}selected{% endif %}>
+                    {{ s }}
+                </option>
+                {% endfor %}
+            </select>
+        </label>
+
+        <button class="btn">Apply Filters</button>
+
+        <a href="{{ url_for('announcements') }}"
+            class="btn btn-light">Clear Filters</a>
+
+    </form>
+
+    <div class="divider"></div>
+
+    <!-- ANNOUNCEMENT RECORDS -->
+
+    {% for r in records %}
+
+    <div class="activity">
+
+        <span class="severity
+            {{ 'bad' if r.priority == 'Emergency'
+            else 'warn' if r.priority == 'Important'
+            else 'medium' }}">
+            !
+        </span>
+
+        <div style="flex:1;min-width:0;">
+
+            <b>{{ r.title }}</b>
+
+            <small>
+                {{ r.audience }}
+                {% if r.site %} · {{ r.site }}{% endif %}
+                · {{ r.created_at }}
+            </small>
+
+            <p>{{ r.message }}</p>
+
+            <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:8px;">
+
+                <span class="pill
+                    {{ 'bad' if r.priority == 'Emergency'
+                    else 'warn' if r.priority == 'Important'
+                    else 'good' }}">
+                    {{ r.priority }}
+                </span>
+
+                <span class="pill
+                    {{ 'good' if r.publication_status == 'Published'
+                    else 'warn' if r.publication_status == 'Scheduled'
+                    else 'bad' }}">
+                    {{ r.publication_status }}
+                </span>
+
+            </div>
+
+            <small>
+                Publication: {{ r.publish_at or 'Immediate' }}
+                · Expires: {{ r.expires_at or 'No expiry' }}
+            </small>
+
+            <!-- EDIT ANNOUNCEMENT -->
+
+            <details style="margin-top:12px;">
+
+                <summary class="text-btn">Edit announcement</summary>
+
+                <form method="post"
+                    action="{{ url_for('edit_announcement', item_id=r.id) }}"
+                    class="form-grid"
+                    style="margin-top:12px;">
+
+                    <label>
+                        Title
+                        <input name="title" value="{{ r.title }}" required>
+                    </label>
+
+                    <label>
+                        Priority
+                        <select name="priority">
+                            {% for p in ['General', 'Important', 'Emergency'] %}
+                            <option value="{{ p }}"
+                                {% if r.priority == p %}selected{% endif %}>
+                                {{ p }}
+                            </option>
+                            {% endfor %}
+                        </select>
+                    </label>
+
+                    <label>
+                        Audience
+                        <select name="audience">
+                            {% for a in ['All', 'Workers', 'Builders', 'Safety Officers', 'Supervisors'] %}
+                            <option value="{{ a }}"
+                                {% if r.audience == a %}selected{% endif %}>
+                                {{ a }}
+                            </option>
+                            {% endfor %}
+                        </select>
+                    </label>
+
+                    <label>
+                        Work site
+                        <input name="site" value="{{ r.site or '' }}">
+                    </label>
+
+                    <label>
+                        Publication date
+                        <input type="date" name="publish_at"
+                            value="{{ r.publish_at or '' }}">
+                    </label>
+
+                    <label>
+                        Expiry date
+                        <input type="date" name="expires_at"
+                            value="{{ r.expires_at or '' }}">
+                    </label>
+
+                    <label class="wide">
+                        Message
+                        <textarea name="message" rows="3"
+                            required>{{ r.message }}</textarea>
+                    </label>
+
+                    <button class="btn">Save Changes</button>
+
+                </form>
+
+            </details>
+
+            <!-- DELETE ANNOUNCEMENT -->
+
+            <form method="post"
+                action="{{ url_for('delete_announcement', item_id=r.id) }}"
+                onsubmit="return confirm('Delete this announcement?');"
+                style="margin-top:10px;">
+
+                <button type="submit" class="text-btn"
+                    style="color:#dc2626;">
+                    Delete Announcement
+                </button>
+
+            </form>
+
+        </div>
+
+    </div>
+
+    {% else %}
+
+    <p class="empty">No announcements found.</p>
+
+    {% endfor %}
+
+</div>
+
+{% endblock %}

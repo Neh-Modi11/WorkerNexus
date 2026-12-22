@@ -1,0 +1,168 @@
+{% extends 'base.html' %}
+
+{% block page_title %}Work Site Management{% endblock %}
+
+{% block content %}
+
+<div class="page-intro">
+    <div>
+        <h2>Project Sites</h2>
+        <p>Manage project locations, supervisors and site operations.</p>
+    </div>
+</div>
+
+<!-- Add Work Site Form -->
+<div class="panel form-panel">
+    <h3>＋ Add a Work Site</h3>
+
+    <form method="POST" class="form-grid">
+
+        <label>
+            Site Name
+            <input
+                name="name"
+                placeholder="Enter site name"
+                required
+            >
+        </label>
+
+        <label>
+            Location
+            <input
+                name="location"
+                placeholder="Enter location"
+                required
+            >
+        </label>
+
+        <label>
+            Site Supervisor
+            <input
+                name="supervisor"
+                placeholder="Supervisor name"
+                required
+            >
+        </label>
+
+        <label>
+            Status
+            <select name="status">
+                <option>Active</option>
+                <option>Paused</option>
+                <option>Completed</option>
+            </select>
+        </label>
+
+        <button class="btn" type="submit">
+            Add Work Site
+        </button>
+
+    </form>
+</div>
+
+
+<!-- Work Site Cards -->
+<div class="site-grid">
+
+    {% for s in sites %}
+
+    <article class="panel site-card">
+
+        <div class="site-symbol">⌂</div>
+
+        <span class="pill {{ 'good' if s.status == 'Active' else 'muted' }}">
+            {{ s.status }}
+        </span>
+
+        <h3>{{ s.name }}</h3>
+
+        <p>📍 {{ s.location }}</p>
+
+        <div class="site-foot">
+            Supervisor: <b>{{ s.supervisor }}</b>
+        </div>
+
+        <hr>
+
+        <!-- Edit Work Site -->
+        <details>
+            <summary>Edit Work Site</summary>
+
+            <form method="POST"
+                  action="{{ url_for('edit_site', site_id=s.id) }}">
+
+                <label>Site Name</label>
+                <input
+                    name="name"
+                    value="{{ s.name }}"
+                    required
+                >
+
+                <label>Location</label>
+                <input
+                    name="location"
+                    value="{{ s.location }}"
+                    required
+                >
+
+                <label>Supervisor</label>
+                <input
+                    name="supervisor"
+                    value="{{ s.supervisor }}"
+                    required
+                >
+
+                <label>Status</label>
+                <select name="status">
+
+                    <option value="Active"
+                        {% if s.status == 'Active' %}selected{% endif %}>
+                        Active
+                    </option>
+
+                    <option value="Paused"
+                        {% if s.status == 'Paused' %}selected{% endif %}>
+                        Paused
+                    </option>
+
+                    <option value="Completed"
+                        {% if s.status == 'Completed' %}selected{% endif %}>
+                        Completed
+                    </option>
+
+                </select>
+
+                <button class="btn" type="submit">
+                    Save Changes
+                </button>
+
+            </form>
+        </details>
+
+
+        <!-- Delete Work Site -->
+        <form method="POST"
+              action="{{ url_for('delete_site', site_id=s.id) }}"
+              onsubmit="return confirm('Are you sure you want to delete this work site?');">
+
+            <button
+                type="submit"
+                class="btn"
+                style="background:#dc3545; margin-top:10px;"
+            >
+                Delete Site
+            </button>
+
+        </form>
+
+    </article>
+
+    {% else %}
+
+    <p>No work sites have been added yet.</p>
+
+    {% endfor %}
+
+</div>
+
+{% endblock %}

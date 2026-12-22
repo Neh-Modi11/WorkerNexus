@@ -1,0 +1,81 @@
+{% extends 'base.html' %}
+
+{% block page_title %}WorkerNexus Login{% endblock %}
+
+{% block content %}
+
+<div class="login-wrap">
+
+    <div class="panel login-panel">
+
+        <!-- Logo -->
+        <div class="site-symbol">W</div>
+
+        <div class="eyebrow">
+            INDUSTRIAL MANAGEMENT PLATFORM
+        </div>
+
+        <h2>Welcome to WorkerNexus</h2>
+
+        <p class="muted-text">
+            Manage your workforce, monitor industrial
+            operations and maintain workplace safety
+            from one central platform.
+        </p>
+
+        <!-- Login form -->
+        <form method="POST" class="stack-form">
+
+            <label for="username">
+                Display name
+
+                <input
+                    type="text"
+                    id="username"
+                    name="username"
+                    placeholder="Enter your name"
+                    value="Admin User"
+                    autocomplete="name"
+                    required
+                >
+            </label>
+
+            <label for="role">
+                Select your role
+
+                <select id="role" name="role" required>
+                    <option value="Administrator">
+                        Administrator
+                    </option>
+
+                    <option value="Builder">
+                        Builder
+                    </option>
+
+                    <option value="Worker">
+                        Worker
+                    </option>
+                </select>
+            </label>
+
+            <button type="submit" class="btn">
+                Enter workspace →
+            </button>
+
+        </form>
+
+        <!-- Footer -->
+        <div class="login-footer">
+            <span class="live-dot">●</span>
+            Local demonstration environment
+        </div>
+
+        <div class="login-note">
+            WorkerNexus 2.0 · Industrial Workforce Management
+        </div>
+
+    </div>
+
+</div>
+
+{% endblock %}

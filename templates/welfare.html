@@ -1,0 +1,146 @@
+{% extends 'base.html' %}
+
+{% block page_title %}Worker Welfare{% endblock %}
+
+{% block content %}
+
+<div class="page-intro">
+    <div>
+        <h2>Worker Welfare</h2>
+        <p>Worker assistance, welfare services and support management.</p>
+    </div>
+    <span class="count-chip">{{ requests|length }} Total Requests</span>
+</div>
+
+{# Welfare statistics #}
+<div class="stats-grid">
+
+    <div class="stat-card">
+        <span>Total Requests</span>
+        <h2>{{ requests|length }}</h2>
+        <small>All submitted requests</small>
+    </div>
+
+    <div class="stat-card">
+        <span>Pending Requests</span>
+        <h2>{{ requests|rejectattr('status', 'equalto', 'Completed')|list|length }}</h2>
+        <small>Awaiting completion</small>
+    </div>
+
+    <div class="stat-card">
+        <span>Completed Requests</span>
+        <h2>{{ requests|selectattr('status', 'equalto', 'Completed')|list|length }}</h2>
+        <small>Successfully completed</small>
+    </div>
+
+</div>
+
+{# Submit welfare request #}
+<div class="panel form-panel">
+
+    <h3>＋ Submit a support request</h3>
+    <p>Provide worker information and describe the required assistance.</p>
+
+    <form method="post" class="form-grid">
+
+        <label>
+            Worker name
+            <input
+                type="text"
+                name="worker_name"
+                required
+                placeholder="Enter worker's full name">
+        </label>
+
+        <label>
+            Request category
+            <select name="category" required>
+                <option value="Medical Support">Medical Support</option>
+                <option value="Accommodation">Accommodation</option>
+                <option value="Transport">Transport</option>
+                <option value="Food Assistance">Food Assistance</option>
+                <option value="Financial Assistance">Financial Assistance</option>
+                <option value="Workplace Concern">Workplace Concern</option>
+                <option value="Other">Other</option>
+            </select>
+        </label>
+
+        <label class="wide">
+            Request details
+            <textarea
+                name="details"
+                rows="3"
+                required
+                placeholder="Describe the worker's concern and required assistance..."></textarea>
+        </label>
+
+        <button class="btn" type="submit">
+            ＋ Submit Support Request
+        </button>
+
+    </form>
+
+</div>
+
+{# Welfare request history #}
+<div class="panel">
+
+    <div class="panel-head">
+        <div>
+            <h3>Support Request Register</h3>
+            <p>Monitor and manage worker welfare requests.</p>
+        </div>
+    </div>
+
+    {% for r in requests %}
+
+    <div class="activity">
+
+        <span class="severity welfare-icon">♡</span>
+
+        <div style="flex: 1; min-width: 0;">
+
+            <b>{{ r.worker_name }} · {{ r.category }}</b>
+
+            <small>
+                {{ r.details }}
+            </small>
+
+            <small>
+                Submitted: {{ r.created_at }}
+            </small>
+
+        </div>
+
+        <span class="pill {{ 'good' if r.status == 'Completed' else 'warn' }}">
+            {{ r.status }}
+        </span>
+
+        {% if r.status != 'Completed' %}
+
+        <form
+            method="post"
+            action="{{ url_for('complete_welfare', item_id=r.id) }}"
+            onsubmit="return confirm('Mark this support request as completed?')">
+
+            <button class="text-btn" type="submit">
+                Complete
+            </button>
+
+        </form>
+
+        {% endif %}
+
+    </div>
+
+    {% else %}
+
+    <p class="empty">
+        No support requests have been submitted yet.
+    </p>
+
+    {% endfor %}
+
+</div>
+
+{% endblock %}

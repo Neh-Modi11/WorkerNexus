@@ -1,0 +1,202 @@
+{% extends 'base.html' %}
+
+{% block page_title %}Workforce management{% endblock %}
+
+{% block content %}
+
+<!-- Page introduction -->
+<div class="page-intro">
+    <div>
+        <h2>Worker directory</h2>
+        <p>Manage worker profiles, roles and site assignments.</p>
+    </div>
+
+    <span class="count-chip">{{ workers|length }} records</span>
+</div>
+
+
+<!-- Worker registration panel -->
+<div class="panel form-panel">
+
+    <div class="panel-head">
+        <div>
+            <h3>Register a new worker</h3>
+            <p>Add a team member to your workforce database.</p>
+        </div>
+
+        <span class="stat-icon blue">＋</span>
+    </div>
+
+    <form method="POST" class="form-grid">
+
+        <label>
+            Full name
+            <input
+                type="text"
+                name="name"
+                placeholder="e.g. Riya Patel"
+                required
+            >
+        </label>
+
+        <label>
+            Job role
+            <input
+                type="text"
+                name="role"
+                placeholder="e.g. Electrician"
+                required
+            >
+        </label>
+
+        <label>
+            Assigned site
+            <input
+                type="text"
+                name="site"
+                placeholder="e.g. Riverfront Tower"
+                required
+            >
+        </label>
+
+        <label>
+            Phone number
+            <input
+                type="tel"
+                name="phone"
+                placeholder="Enter contact number"
+            >
+        </label>
+
+        <label>
+            Employment status
+            <select name="status">
+                <option value="Active">Active</option>
+                <option value="On Leave">On Leave</option>
+            </select>
+        </label>
+
+        <div class="form-action">
+            <button type="submit" class="btn">
+                ＋ Register worker
+            </button>
+        </div>
+
+    </form>
+
+</div>
+
+
+<!-- Workforce directory -->
+<div class="panel">
+
+    <div class="panel-head">
+
+        <div>
+            <h3>Workforce directory</h3>
+            <p>View and manage all registered workers.</p>
+        </div>
+
+        <form class="search" method="GET">
+
+            <input
+                type="text"
+                name="q"
+                value="{{ q }}"
+                placeholder="Search name, role or site"
+            >
+
+            <button type="submit" class="btn btn-dark">
+                Search
+            </button>
+
+        </form>
+
+    </div>
+
+
+    <!-- Worker records -->
+    <div class="table-wrap">
+
+        <table>
+
+            <thead>
+                <tr>
+                    <th>WORKER ID</th>
+                    <th>WORKER DETAILS</th>
+                    <th>JOB ROLE</th>
+                    <th>ASSIGNED SITE</th>
+                    <th>PHONE</th>
+                    <th>STATUS</th>
+                    <th>ACTION</th>
+                </tr>
+            </thead>
+
+            <tbody>
+
+                {% for w in workers %}
+
+                <tr>
+
+                    <td>#{{ w.id }}</td>
+
+                    <td>
+                        <b>{{ w.name }}</b>
+                    </td>
+
+                    <td>{{ w.role }}</td>
+
+                    <td>{{ w.site }}</td>
+
+                    <td>{{ w.phone or '—' }}</td>
+
+                    <td>
+                        <span class="pill {{ 'good' if w.status == 'Active' else 'muted' }}">
+                            {{ w.status }}
+                        </span>
+                    </td>
+
+                    <td>
+
+                        <form
+                            method="POST"
+                            action="{{ url_for('delete_worker', worker_id=w.id) }}"
+                            onsubmit="return confirm('Are you sure you want to delete this worker?')"
+                        >
+
+                            <button
+                                type="submit"
+                                class="text-btn danger"
+                            >
+                                Delete
+                            </button>
+
+                        </form>
+
+                    </td>
+
+                </tr>
+
+                {% else %}
+
+                <tr>
+                    <td colspan="7" class="empty">
+                        No workers found. Register a new worker to get started.
+                    </td>
+                </tr>
+
+                {% endfor %}
+
+            </tbody>
+
+        </table>
+
+    </div>
+
+    <div class="panel-footer">
+        Showing {{ workers|length }} worker record(s).
+    </div>
+
+</div>
+
+{% endblock %}

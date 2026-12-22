@@ -1,0 +1,266 @@
+{% extends 'base.html' %}
+
+{% block page_title %}Safety & Incident Center{% endblock %}
+
+{% block content %}
+
+<div class="page-intro">
+    <div>
+        <h2>Safety incident register</h2>
+        <p>Monitor workplace hazards, incidents and corrective actions.</p>
+    </div>
+    <span class="count-chip">{{ total }} total incidents</span>
+</div>
+
+<!-- Incident summary cards -->
+<div class="stats-grid">
+
+    <div class="stat-card">
+        <span class="stat-label">Total incidents</span>
+        <h2>{{ total }}</h2>
+        <small>All reported incidents</small>
+    </div>
+
+    <div class="stat-card">
+        <span class="stat-label">Open incidents</span>
+        <h2>{{ open_count }}</h2>
+        <small>Awaiting resolution</small>
+    </div>
+
+    <div class="stat-card">
+        <span class="stat-label">High priority</span>
+        <h2>{{ critical_count }}</h2>
+        <small>High and critical severity</small>
+    </div>
+
+    <div class="stat-card">
+        <span class="stat-label">Resolved incidents</span>
+        <h2>{{ resolved_count }}</h2>
+        <small>Successfully resolved</small>
+    </div>
+
+</div>
+
+<!-- Report incident -->
+<div class="panel form-panel">
+
+    <h3>＋ Report a safety incident</h3>
+    <p>Provide the details of the workplace incident.</p>
+
+    <form method="post" class="form-grid">
+
+        <label>
+            Incident title
+            <input
+                name="title"
+                required
+                placeholder="Describe the issue briefly">
+        </label>
+
+        <label>
+            Work site
+            <select name="site" required>
+                {% for s in sites %}
+                <option value="{{ s.name }}">
+                    {{ s.name }}
+                </option>
+                {% endfor %}
+            </select>
+        </label>
+
+        <label>
+            Severity
+            <select name="severity" required>
+                <option value="Low">Low</option>
+                <option value="Medium">Medium</option>
+                <option value="High">High</option>
+                <option value="Critical">Critical</option>
+            </select>
+        </label>
+
+        <label class="wide">
+            Incident details
+            <textarea
+                name="details"
+                rows="3"
+                required
+                placeholder="Describe the incident and immediate corrective action taken"></textarea>
+        </label>
+
+        <button class="btn" type="submit">
+            ＋ Record incident
+        </button>
+
+    </form>
+</div>
+
+<!-- Search and filters -->
+<div class="panel">
+
+    <div class="panel-head">
+        <div>
+            <h3>Incident history</h3>
+            <p>Search and filter workplace incidents.</p>
+        </div>
+    </div>
+
+    <form method="get" class="form-grid">
+
+        <label>
+            Search incidents
+            <input
+                type="text"
+                name="q"
+                value="{{ q }}"
+                placeholder="Search title, site or details">
+        </label>
+
+        <label>
+            Severity filter
+            <select name="severity">
+                <option value="">All severities</option>
+                <option value="Low" {% if severity_filter == 'Low' %}selected{% endif %}>Low</option>
+                <option value="Medium" {% if severity_filter == 'Medium' %}selected{% endif %}>Medium</option>
+                <option value="High" {% if severity_filter == 'High' %}selected{% endif %}>High</option>
+                <option value="Critical" {% if severity_filter == 'Critical' %}selected{% endif %}>Critical</option>
+            </select>
+        </label>
+
+        <label>
+            Status filter
+            <select name="status">
+                <option value="">All statuses</option>
+                <option value="Open" {% if status_filter == 'Open' %}selected{% endif %}>Open</option>
+                <option value="In Review" {% if status_filter == 'In Review' %}selected{% endif %}>In Review</option>
+                <option value="Resolved" {% if status_filter == 'Resolved' %}selected{% endif %}>Resolved</option>
+            </select>
+        </label>
+
+        <button class="btn" type="submit">Apply filters</button>
+
+        <a href="{{ url_for('safety') }}" class="text-btn">
+            Clear filters
+        </a>
+
+    </form>
+
+</div>
+
+<!-- Incident table -->
+<div class="panel">
+
+    <div class="panel-head">
+        <div>
+            <h3>Reported incidents</h3>
+            <p>Track incident severity and resolution status.</p>
+        </div>
+
+        <span class="count-chip">
+            {{ incidents|length }} records
+        </span>
+    </div>
+
+    <div class="table-wrap">
+
+        <table>
+
+            <thead>
+                <tr>
+                    <th>INCIDENT</th>
+                    <th>WORK SITE</th>
+                    <th>SEVERITY</th>
+                    <th>REPORTED</th>
+                    <th>STATUS</th>
+                    <th>ACTION</th>
+                </tr>
+            </thead>
+
+            <tbody>
+
+                {% for i in incidents %}
+
+                <tr>
+
+                    <td>
+                        <b>{{ i.title }}</b>
+                        <small class="cell-sub">
+                            {{ i.details }}
+                        </small>
+                    </td>
+
+                    <td>{{ i.site }}</td>
+
+                    <td>
+                        <span class="pill
+                        {% if i.severity == 'Critical' %}
+                            bad
+                        {% elif i.severity == 'High' %}
+                            bad
+                        {% elif i.severity == 'Medium' %}
+                            warn
+                        {% else %}
+                            good
+                        {% endif %}">
+                            {{ i.severity }}
+                        </span>
+                    </td>
+
+                    <td>{{ i.created_at }}</td>
+
+                    <td>
+                        <span class="pill
+                        {% if i.status == 'Resolved' %}
+                            good
+                        {% elif i.status == 'In Review' %}
+                            warn
+                        {% else %}
+                            bad
+                        {% endif %}">
+                            {{ i.status }}
+                        </span>
+                    </td>
+
+                    <td>
+
+                        {% if i.status != 'Resolved' %}
+
+                        <form
+                            method="post"
+                            action="{{ url_for('resolve_incident', item_id=i.id) }}"
+                            onsubmit="return confirm('Are you sure this incident has been resolved?')">
+
+                            <button class="text-btn" type="submit">
+                                Mark resolved
+                            </button>
+
+                        </form>
+
+                        {% else %}
+
+                        <span class="cell-sub">Completed</span>
+
+                        {% endif %}
+
+                    </td>
+
+                </tr>
+
+                {% else %}
+
+                <tr>
+                    <td colspan="6" class="empty">
+                        No incidents found.
+                    </td>
+                </tr>
+
+                {% endfor %}
+
+            </tbody>
+
+        </table>
+
+    </div>
+
+</div>
+
+{% endblock %}

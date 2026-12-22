@@ -1,0 +1,226 @@
+{% extends 'base.html' %}
+
+{% block page_title %}Reports & Insights{% endblock %}
+
+{% block content %}
+
+<div class="page-intro">
+    <div>
+        <h2>Workforce Operations & Reports</h2>
+        <p>Monitor workforce performance, safety, attendance and operational progress.</p>
+    </div>
+</div>
+
+<!-- OVERALL STATISTICS -->
+
+<div class="stats-grid">
+
+    <article class="stat">
+        <span>Total workers</span>
+        <strong>{{ workers }}</strong>
+        <small>{{ active_workers }} active workers</small>
+    </article>
+
+    <article class="stat">
+        <span>Work sites</span>
+        <strong>{{ sites }}</strong>
+        <small>Registered projects</small>
+    </article>
+
+    <article class="stat">
+        <span>Total incidents</span>
+        <strong>{{ incidents }}</strong>
+        <small>{{ open_incidents }} awaiting resolution</small>
+    </article>
+
+    <article class="stat">
+        <span>Resolved incidents</span>
+        <strong>{{ resolved }}</strong>
+        <small>{{ high_priority }} high-priority open incidents</small>
+    </article>
+
+</div>
+
+<!-- ATTENDANCE REPORT -->
+
+<div class="panel">
+    <h3>Attendance Performance</h3>
+    <p class="muted-text">Breakdown of recorded worker attendance.</p>
+
+    <div class="stats-grid">
+        <article class="stat">
+            <span>Total Records</span>
+            <strong>{{ attendance_total }}</strong>
+        </article>
+
+        <article class="stat">
+            <span>Present</span>
+            <strong>{{ present }}</strong>
+        </article>
+
+        <article class="stat">
+            <span>Absent</span>
+            <strong>{{ absent }}</strong>
+        </article>
+
+        <article class="stat">
+            <span>Late</span>
+            <strong>{{ late }}</strong>
+        </article>
+    </div>
+
+    <p>Workers on leave: <b>{{ on_leave }}</b></p>
+</div>
+
+<!-- SAFETY REPORT -->
+
+<div class="panel">
+    <h3>Safety Incident Analysis</h3>
+    <p class="muted-text">Current workplace safety situation.</p>
+
+    <div class="stats-grid">
+        <article class="stat">
+            <span>Total Incidents</span>
+            <strong>{{ incidents }}</strong>
+        </article>
+
+        <article class="stat">
+            <span>Open Incidents</span>
+            <strong>{{ open_incidents }}</strong>
+        </article>
+
+        <article class="stat">
+            <span>Resolved Incidents</span>
+            <strong>{{ resolved }}</strong>
+        </article>
+
+        <article class="stat">
+            <span>High Priority</span>
+            <strong>{{ high_priority }}</strong>
+        </article>
+    </div>
+</div>
+
+<!-- EQUIPMENT REPORT -->
+
+<div class="panel">
+    <h3>Equipment Condition Report</h3>
+    <p class="muted-text">Summary of available equipment and inspection conditions.</p>
+
+    <div class="stats-grid">
+        <article class="stat">
+            <span>Total Inventory Items</span>
+            <strong>{{ equipment_total }}</strong>
+        </article>
+
+        <article class="stat">
+            <span>Good Condition</span>
+            <strong>{{ equipment_good }}</strong>
+        </article>
+
+        <article class="stat">
+            <span>Damaged</span>
+            <strong>{{ equipment_damaged }}</strong>
+        </article>
+
+        <article class="stat">
+            <span>Needs Inspection</span>
+            <strong>{{ equipment_inspection }}</strong>
+        </article>
+    </div>
+</div>
+
+<!-- TRAINING REPORT -->
+
+<div class="panel">
+    <h3>Training & Certification Report</h3>
+    <p class="muted-text">Track training programme completion and progress.</p>
+
+    <div class="stats-grid">
+        <article class="stat">
+            <span>Total Programmes</span>
+            <strong>{{ training_total }}</strong>
+        </article>
+
+        <article class="stat">
+            <span>Completed</span>
+            <strong>{{ training_completed }}</strong>
+        </article>
+
+        <article class="stat">
+            <span>Scheduled</span>
+            <strong>{{ training_pending }}</strong>
+        </article>
+
+        <article class="stat">
+            <span>In Progress</span>
+            <strong>{{ training_progress }}</strong>
+        </article>
+    </div>
+</div>
+
+<!-- TASK REPORT -->
+
+<div class="panel">
+    <h3>Site Task Performance</h3>
+    <p class="muted-text">Monitor operational tasks and their completion.</p>
+
+    <div class="stats-grid">
+        <article class="stat">
+            <span>Total Tasks</span>
+            <strong>{{ tasks_total }}</strong>
+        </article>
+
+        <article class="stat">
+            <span>Completed</span>
+            <strong>{{ tasks_completed }}</strong>
+        </article>
+
+        <article class="stat">
+            <span>Pending</span>
+            <strong>{{ tasks_pending }}</strong>
+        </article>
+
+        <article class="stat">
+            <span>In Progress</span>
+            <strong>{{ tasks_progress }}</strong>
+        </article>
+    </div>
+</div>
+
+<!-- WELFARE REPORT -->
+
+<div class="panel">
+    <h3>Worker Welfare Report</h3>
+    <p class="muted-text">Overview of worker support and assistance requests.</p>
+
+    <div class="stats-grid">
+        <article class="stat">
+            <span>Total Requests</span>
+            <strong>{{ welfare_total }}</strong>
+        </article>
+
+        <article class="stat">
+            <span>Completed Requests</span>
+            <strong>{{ welfare_completed }}</strong>
+        </article>
+
+        <article class="stat">
+            <span>Pending Requests</span>
+            <strong>{{ welfare_pending }}</strong>
+        </article>
+    </div>
+</div>
+
+<!-- REPORT INFORMATION -->
+
+<div class="panel">
+    <h3>Reporting Information</h3>
+    <p class="muted-text">
+        All statistics are calculated from the WorkerNexus local SQLite
+        database. Figures update automatically when records are created
+        or updated in their respective modules.
+    </p>
+</div>
+
+{% endblock %}

@@ -1,0 +1,236 @@
+{% extends 'base.html' %}
+
+{% block page_title %}Attendance Management{% endblock %}
+
+{% block content %}
+
+<div class="page-intro">
+    <div>
+        <h2>Attendance management</h2>
+        <p>Monitor daily workforce attendance and attendance records.</p>
+    </div>
+
+    <a class="btn btn-light"
+       href="{{ url_for('export_csv', kind='attendance') }}">
+        Export CSV ↓
+    </a>
+</div>
+
+<!-- Attendance Summary -->
+
+<div class="panel">
+    <div class="panel-head">
+        <div>
+            <h3>Daily attendance overview</h3>
+            <p>Attendance summary for {{ selected_day }}</p>
+        </div>
+        <span class="count-chip">{{ summary.total }} records</span>
+    </div>
+
+    <div class="form-grid">
+
+        <div>
+            <p>Total records</p>
+            <h2>{{ summary.total }}</h2>
+        </div>
+
+        <div>
+            <p>Present</p>
+            <h2>{{ summary.present }}</h2>
+        </div>
+
+        <div>
+            <p>Absent</p>
+            <h2>{{ summary.absent }}</h2>
+        </div>
+
+        <div>
+            <p>Late</p>
+            <h2>{{ summary.late }}</h2>
+        </div>
+
+        <div>
+            <p>On Leave</p>
+            <h2>{{ summary.leave }}</h2>
+        </div>
+
+    </div>
+</div>
+
+<!-- Mark Attendance -->
+
+<div class="panel form-panel">
+
+    <h3>Mark worker attendance</h3>
+    <p>Record attendance for registered active workers.</p>
+
+    {% if people %}
+
+    <form method="post" class="form-grid">
+
+        <label>
+            Worker
+
+            <select name="worker_id" required>
+                {% for p in people %}
+                <option value="{{ p.id }}">
+                    {{ p.name }}
+                </option>
+                {% endfor %}
+            </select>
+        </label>
+
+        <label>
+            Attendance date
+
+            <input type="date"
+                   name="day"
+                   value="{{ today }}"
+                   required>
+        </label>
+
+        <label>
+            Attendance status
+
+            <select name="state" required>
+                <option value="Present">Present</option>
+                <option value="Absent">Absent</option>
+                <option value="Late">Late</option>
+                <option value="On Leave">On Leave</option>
+            </select>
+        </label>
+
+        <button class="btn" type="submit">
+            + Save attendance
+        </button>
+
+    </form>
+
+    {% else %}
+
+    <p class="empty">
+        No active workers available. Register or activate a worker first.
+    </p>
+
+    {% endif %}
+
+</div>
+
+<!-- Attendance History -->
+
+<div class="panel">
+
+    <div class="panel-head">
+        <div>
+            <h3>Attendance history</h3>
+            <p>Search and filter daily workforce attendance.</p>
+        </div>
+    </div>
+
+    <form method="get" class="form-grid">
+
+        <label>
+            Select date
+
+            <input type="date"
+                   name="filter_day"
+                   value="{{ selected_day }}">
+        </label>
+
+        <label>
+            Search worker
+
+            <input type="text"
+                   name="q"
+                   value="{{ search }}"
+                   placeholder="Enter worker name">
+        </label>
+
+        <label>
+            Filter by status
+
+            <select name="filter_state">
+                <option value="">All statuses</option>
+
+                {% for s in allowed_states %}
+                <option value="{{ s }}"
+                    {% if selected_state == s %}selected{% endif %}>
+                    {{ s }}
+                </option>
+                {% endfor %}
+
+            </select>
+        </label>
+
+        <button class="btn btn-dark" type="submit">
+            Apply filters
+        </button>
+
+        <a class="btn btn-light"
+           href="{{ url_for('attendance') }}">
+            Reset filters
+        </a>
+
+    </form>
+
+    <div class="table-wrap">
+
+        <table>
+
+            <tr>
+                <th>WORKER</th>
+                <th>ROLE</th>
+                <th>DATE</th>
+                <th>ATTENDANCE STATUS</th>
+            </tr>
+
+            {% for r in records %}
+
+            <tr>
+
+                <td>
+                    <b>{{ r.name }}</b>
+                </td>
+
+                <td>{{ r.role }}</td>
+
+                <td>{{ r.day }}</td>
+
+                <td>
+
+                    <span class="pill
+                        {% if r.state == 'Present' %}
+                            good
+                        {% elif r.state == 'Absent' %}
+                            bad
+                        {% elif r.state == 'Late' %}
+                            warn
+                        {% else %}
+                            muted
+                        {% endif %}">
+
+                        {{ r.state }}
+
+                    </span>
+
+                </td>
+
+            </tr>
+
+            {% else %}
+
+            <tr>
+                <td colspan="4" class="empty">
+                    No attendance records found for the selected filters.
+                </td>
+            </tr>
+
+            {% endfor %}
+
+        </table>
+
+    </div>
+
+</div>
+
+{% endblock %}

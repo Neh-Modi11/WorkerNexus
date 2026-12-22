@@ -1,0 +1,310 @@
+{% extends 'base.html' %}
+
+{% block page_title %}Equipment Inventory{% endblock %}
+
+{% block content %}
+
+<!-- Page Header -->
+
+<div class="page-intro">
+    <div>
+        <h2>Equipment Management</h2>
+        <p>Monitor workplace equipment, inventory levels and inspection conditions.</p>
+    </div>
+
+    <a class="btn btn-light"
+       href="{{ url_for('export_csv', kind='equipment') }}">
+        Export CSV ↓
+    </a>
+</div>
+
+<!-- Equipment Overview -->
+
+<div class="panel">
+
+    <div class="panel-head">
+        <div>
+            <h3>Inventory overview</h3>
+            <p>Current equipment inventory statistics</p>
+        </div>
+
+        <span class="count-chip">
+            {{ summary.total_items }} Equipment Types
+        </span>
+    </div>
+
+    <div class="form-grid">
+
+        <div>
+            <p>Total equipment units</p>
+            <h2>{{ summary.total_quantity }}</h2>
+            <small>Across all inventory items</small>
+        </div>
+
+        <div>
+            <p>Good condition</p>
+            <h2>{{ summary.good }}</h2>
+            <small>Available for use</small>
+        </div>
+
+        <div>
+            <p>Needs inspection</p>
+            <h2>{{ summary.inspection }}</h2>
+            <small>Inspection required</small>
+        </div>
+
+        <div>
+            <p>Damaged</p>
+            <h2>{{ summary.damaged }}</h2>
+            <small>Requires attention</small>
+        </div>
+
+        <div>
+            <p>Low stock items</p>
+            <h2>{{ summary.low_stock }}</h2>
+            <small>Five units or fewer</small>
+        </div>
+
+    </div>
+
+</div>
+
+<!-- Add Equipment -->
+
+<div class="panel form-panel">
+
+    <h3>＋ Add inventory item</h3>
+
+    <p>Register new equipment and record its current condition.</p>
+
+    <form method="post" class="form-grid">
+
+        <label>
+            Equipment name
+
+            <input
+                type="text"
+                name="item"
+                required
+                placeholder="Enter equipment name">
+        </label>
+
+        <label>
+            Category
+
+            <select name="category" required>
+                {% for c in allowed_categories %}
+                <option value="{{ c }}">{{ c }}</option>
+                {% endfor %}
+            </select>
+        </label>
+
+        <label>
+            Quantity
+
+            <input
+                type="number"
+                name="quantity"
+                min="0"
+                value="1"
+                required>
+        </label>
+
+        <label>
+            Equipment condition
+
+            <select name="condition" required>
+                {% for c in allowed_conditions %}
+                <option value="{{ c }}">{{ c }}</option>
+                {% endfor %}
+            </select>
+        </label>
+
+        <label>
+            Work site
+
+            <input
+                type="text"
+                name="site"
+                placeholder="Enter work site">
+        </label>
+
+        <button class="btn" type="submit">
+            ＋ Add equipment
+        </button>
+
+    </form>
+
+</div>
+
+<!-- Inventory Register -->
+
+<div class="panel">
+
+    <div class="panel-head">
+        <div>
+            <h3>Equipment inventory register</h3>
+            <p>Search, filter and update equipment records.</p>
+        </div>
+    </div>
+
+    <!-- Search and Filters -->
+
+    <form method="get" class="form-grid">
+
+        <label>
+            Search equipment
+
+            <input
+                type="text"
+                name="q"
+                value="{{ search }}"
+                placeholder="Search item or work site">
+        </label>
+
+        <label>
+            Category
+
+            <select name="category">
+                <option value="">All categories</option>
+
+                {% for c in allowed_categories %}
+                <option value="{{ c }}"
+                    {% if selected_category == c %}selected{% endif %}>
+                    {{ c }}
+                </option>
+                {% endfor %}
+            </select>
+        </label>
+
+        <label>
+            Condition
+
+            <select name="condition">
+                <option value="">All conditions</option>
+
+                {% for c in allowed_conditions %}
+                <option value="{{ c }}"
+                    {% if selected_condition == c %}selected{% endif %}>
+                    {{ c }}
+                </option>
+                {% endfor %}
+            </select>
+        </label>
+
+        <button class="btn" type="submit">
+            Apply filters
+        </button>
+
+        <a class="btn btn-light"
+           href="{{ url_for('equipment') }}">
+            Reset filters
+        </a>
+
+    </form>
+
+    <!-- Equipment Table -->
+
+    <div class="table-wrap">
+
+        <table>
+
+            <tr>
+                <th>EQUIPMENT</th>
+                <th>CATEGORY</th>
+                <th>QUANTITY</th>
+                <th>WORK SITE</th>
+                <th>CONDITION</th>
+                <th>UPDATE</th>
+            </tr>
+
+            {% for r in records %}
+
+            <tr>
+
+                <td>
+                    <b>{{ r.item }}</b>
+                </td>
+
+                <td>{{ r.category }}</td>
+
+                <td>
+                    <b>{{ r.quantity }}</b>
+
+                    {% if r.quantity <= 5 and r.quantity > 0 %}
+                    <small class="cell-sub" style="color:#d97706;">
+                        Low stock
+                    </small>
+                    {% elif r.quantity == 0 %}
+                    <small class="cell-sub" style="color:#dc2626;">
+                        Out of stock
+                    </small>
+                    {% endif %}
+                </td>
+
+                <td>{{ r.site or '—' }}</td>
+
+                <td>
+
+                    <span class="pill
+                        {% if r.condition == 'Good' %}
+                            good
+                        {% elif r.condition == 'Damaged' %}
+                            bad
+                        {% else %}
+                            warn
+                        {% endif %}">
+
+                        {{ r.condition }}
+
+                    </span>
+
+                </td>
+
+                <td>
+
+                    <form
+                        method="post"
+                        action="{{ url_for('equipment_condition', item_id=r.id) }}"
+                        class="inline-form">
+
+                        <select name="condition">
+
+                            {% for c in allowed_conditions %}
+
+                            <option value="{{ c }}"
+                                {% if r.condition == c %}selected{% endif %}>
+                                {{ c }}
+                            </option>
+
+                            {% endfor %}
+
+                        </select>
+
+                        <button class="text-btn" type="submit">
+                            Save
+                        </button>
+
+                    </form>
+
+                </td>
+
+            </tr>
+
+            {% else %}
+
+            <tr>
+                <td colspan="6" class="empty">
+                    No equipment records found.
+                </td>
+            </tr>
+
+            {% endfor %}
+
+        </table>
+
+    </div>
+
+</div>
+
+{% endblock %}

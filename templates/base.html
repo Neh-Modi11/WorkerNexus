@@ -1,0 +1,187 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>WorkerNexus | Industrial Management</title>
+
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='style.css') }}">
+</head>
+
+<body>
+
+    <!-- Sidebar -->
+    <aside class="sidebar">
+
+        <a class="brand" href="{{ url_for('dashboard') }}">
+            <span class="brand-mark">W</span>
+
+            <span>
+                Worker<span class="brand-accent">Nexus</span>
+                <small>INDUSTRIAL MANAGEMENT</small>
+            </span>
+        </a>
+
+        <div class="nav-label">WORKSPACE</div>
+
+        <nav>
+
+            <a class="{{ 'active' if active_page == 'dashboard' else '' }}"
+               href="{{ url_for('dashboard') }}">
+                ▦ <span>Overview</span>
+            </a>
+
+            <a class="{{ 'active' if active_page == 'workers' else '' }}"
+               href="{{ url_for('workers') }}">
+                ♙ <span>Workforce</span>
+            </a>
+
+            <a class="{{ 'active' if active_page == 'sites' else '' }}"
+               href="{{ url_for('sites') }}">
+                ⌂ <span>Work Sites</span>
+            </a>
+
+            <a class="{{ 'active' if active_page == 'ppe' else '' }}"
+               href="{{ url_for('ppe') }}">
+                ⬡ <span>PPE Compliance</span>
+            </a>
+
+            <a class="{{ 'active' if active_page == 'safety' else '' }}"
+               href="{{ url_for('safety') }}">
+                ⚠ <span>Safety & Alerts</span>
+            </a>
+
+            <a class="{{ 'active' if active_page == 'welfare' else '' }}"
+               href="{{ url_for('welfare') }}">
+                ♡ <span>Worker Welfare</span>
+            </a>
+
+            <a class="{{ 'active' if active_page == 'attendance' else '' }}"
+               href="{{ url_for('attendance') }}">
+                ✓ <span>Attendance</span>
+            </a>
+
+            <a class="{{ 'active' if active_page == 'training' else '' }}"
+               href="{{ url_for('training') }}">
+                ▣ <span>Training</span>
+            </a>
+
+            <a class="{{ 'active' if active_page == 'equipment' else '' }}"
+               href="{{ url_for('equipment') }}">
+                ⚒ <span>Equipment</span>
+            </a>
+
+            <a class="{{ 'active' if active_page == 'tasks' else '' }}"
+               href="{{ url_for('tasks') }}">
+                ☷ <span>Site Tasks</span>
+            </a>
+
+            <a class="{{ 'active' if active_page == 'announcements' else '' }}"
+               href="{{ url_for('announcements') }}">
+                ◉ <span>Announcements</span>
+            </a>
+
+            <a class="{{ 'active' if active_page == 'reports' else '' }}"
+               href="{{ url_for('reports') }}">
+                ▤ <span>Reports</span>
+            </a>
+
+        </nav>
+
+        <!-- Sidebar footer -->
+        <div class="sidebar-bottom">
+
+            <div class="help-card">
+                <b>Safety first.</b>
+                <p>Every worker deserves a safer workplace.</p>
+            </div>
+
+            <a href="{{ url_for('login') }}">
+                ⇥ <span>Demo login</span>
+            </a>
+
+        </div>
+
+    </aside>
+
+
+    <!-- Main content -->
+    <main class="main">
+
+        <!-- Header -->
+        <header class="topbar">
+
+            <div>
+                <div class="eyebrow">
+                    WORKFORCE OPERATIONS /
+                    <span>{{ active_page|default('dashboard')|upper }}</span>
+                </div>
+
+                <h1>
+                    {% block page_title %}
+                    Dashboard
+                    {% endblock %}
+                </h1>
+            </div>
+
+            <div class="top-actions">
+
+                <span class="live-dot">● Local demo</span>
+
+                <div class="avatar">
+                    {{ (session.get('user', 'A')[:1] or 'A')|upper }}
+                </div>
+
+                <div class="user-meta">
+    <b>{{ session.get('user', 'Admin User') }}</b>
+    <small>{{ session.get('role', 'Administrator') }}</small>
+</div>
+
+<a href="{{ url_for('logout') }}"
+   class="logout-icon"
+   title="Logout"
+   aria-label="Logout"
+   onclick="return confirm('Are you sure you want to logout?')">
+    <span>⇥</span>
+</a>
+
+            </div>
+
+        </header>
+
+
+        <!-- Flash messages -->
+        {% with messages = get_flashed_messages(with_categories=true) %}
+
+            {% for category, message in messages %}
+
+                <div class="flash {{ category }}">
+                    {{ message }}
+                </div>
+
+            {% endfor %}
+
+        {% endwith %}
+
+
+        <!-- Individual page content -->
+        <section class="content">
+
+            {% block content %}
+            {% endblock %}
+
+        </section>
+
+
+        <!-- Footer -->
+        <footer>
+            WorkerNexus 2.0 · Local prototype ·
+            Sample data for demonstration
+        </footer>
+
+    </main>
+
+</body>
+</html>
