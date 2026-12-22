@@ -28,3 +28,40 @@ Open http://127.0.0.1:5000. The SQLite database and sample records are created a
 
 ## Notes
 This is a local demonstration project with synthetic sample data. The login route is a prototype session selector, not production authentication. Do not use real worker personal data or deploy publicly without adding password hashing, authorization checks, CSRF protection, input validation, secure secret management and production hosting configuration.
+
+## Application Screenshots
+
+WorkerNexus provides an integrated dashboard for managing industrial workforce operations. The following screenshots demonstrate the main modules and workflows of the application.
+
+### 1. Operations Dashboard
+
+![Operations Dashboard](screenshots/Screenshot%202026-12-22%20071216.png)
+### 2. Workforce Management
+![Workforce Management](screenshots/Screenshot%202026-12-22%20071327.png)
+
+### 3. Worksite Management
+![Worksite Management](screenshots/Screenshot%202026-12-22%20071344.png)
+
+### 4. Safety and Alerts
+![Safety and Alerts](screenshots/Screenshot%202026-12-22%20071401.png)
+
+### 5. PPE Compliance
+![PPE Compliance](screenshots/Screenshot%202026-12-22%20071417.png)
+
+### 6. Worker Welfare
+![Worker Welfare](screenshots/Screenshot%202026-12-22%20071500.png)
+
+### 7. Attendance Management
+![Attendance Management](screenshots/Screenshot%202026-12-22%20071514.png)
+
+### 8. Training Management
+![Training Management](screenshots/Screenshot%202026-12-22%20071529.png)
+
+### 9. Equipment Management
+![Equipment Management](screenshots/Screenshot%202026-12-22%20071543.png)
+
+### 10. Site Task Management
+![Site Task Management](screenshots/Screenshot%202026-12-22%20071556.png)
+
+### 11. Reports and Insights
+![Reports and Insights](screenshots/Screenshot%202026-12-22%20071610.png)
