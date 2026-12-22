@@ -2,6 +2,10 @@
 
 A local Flask + SQLite portfolio project for managing construction workforce operations. It includes workforce, sites, PPE inspections, safety incidents, welfare requests, attendance, training programmes, equipment inventory, site tasks, announcements and CSV exports.
 
+## Project Preview
+
+![WorkerNexus Operations Dashboard](screenshots/Screenshot%202026-12-22%20071216.png)
+
 ## Requirements
 - Python 3.10+
 - VS Code (recommended)
