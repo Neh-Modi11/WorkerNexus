@@ -102,3 +102,42 @@ WorkerNexus follows a simple Flask-based web application architecture. The front
 ### Application Workflow
 
 User / Browser → HTML & CSS → Flask Routes → Business Logic → SQLite Database
+
+ ### Installation and Usage
+
+Follow these steps to run WorkerNexus locally.
+
+1. Clone the repository
+
+git clone https://github.com/Neh-Modi11/WorkerNexus.git
+cd WorkerNexus
+
+2. Create a virtual environment
+
+python -m venv .venv
+
+3. Activate the virtual environment
+
+Windows PowerShell:
+
+.venv\Scripts\Activate.ps1
+
+macOS / Linux:
+
+source .venv/bin/activate
+
+4. Install dependencies
+
+pip install -r requirements.txt
+
+5. Run the application
+
+python app.py
+
+6. Open WorkerNexus
+
+Open your browser and visit:
+
+http://127.0.0.1:5000
+
+The application uses a local SQLite database and provides sample records for demonstration.
