@@ -65,3 +65,18 @@ WorkerNexus provides an integrated dashboard for managing industrial workforce o
 
 ### 11. Reports and Insights
 ![Reports and Insights](screenshots/Screenshot%202026-12-22%20071610.png)
+Project Architecture
+
+WorkerNexus follows a simple Flask-based web application architecture. The frontend communicates with Flask routes, which process requests and interact with the SQLite database
+
+### Application Architecture
+
+- **Frontend:** HTML templates and CSS stylesheets.
+- **Backend:** Python Flask application (`app.py`).
+- **Application Routes:** Handle user requests and navigation.
+- **Business Logic:** Processes and validates application data.
+- **Database:** SQLite stores workforce and operational records.
+
+### Application Workflow
+
+User / Browser → HTML & CSS → Flask Routes → Business Logic → SQLite Database
