@@ -6,6 +6,24 @@ A local Flask + SQLite portfolio project for managing construction workforce ope
 
 ![WorkerNexus Operations Dashboard](screenshots/Screenshot%202026-12-22%20071216.png)
 
+## Key Features
+
+WorkerNexus provides an integrated platform for managing industrial workforce operations through the following modules:
+
+* Operations Dashboard: Centralized overview of workforce and site activities.
+* Workforce Management: Register, update, search and manage worker information.
+* Worksite Management: Manage construction sites, supervisors and project status.
+* PPE Compliance: Track personal protective equipment inspections and compliance.
+* Safety & Alerts: Record, monitor and resolve workplace safety incidents.
+* Worker Welfare: Manage medical, accommodation and other worker support requests.
+* Attendance Management: Record and monitor daily worker attendance.
+* Training Management: Track worker training programmes and completion status.
+* Equipment Management: Maintain equipment inventory, quantities and conditions.
+* Site Task Management: Assign tasks, priorities and deadlines to site personnel.
+* Announcements: Publish and manage workforce announcements.
+* Reports & Insights: View operational summaries and management statistics.
+* CSV Export: Export selected operational records for reporting and analysis.
+
 ## Requirements
 - Python 3.10+
 - VS Code (recommended)
