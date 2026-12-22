@@ -48,6 +48,35 @@ Open http://127.0.0.1:5000. The SQLite database and sample records are created a
 - CSV exports for workers, incidents, attendance and equipment
 - `/health` local status endpoint
 
+### Project Highlights
+
+* Developed a modular industrial workforce management application using Python and Flask.
+* Implemented multiple operational modules within a centralized dashboard.
+* Used SQLite for storing and managing application records.
+* Designed responsive web pages using HTML and CSS.
+* Added search, filtering and record management functionality across modules.
+* Implemented CSV exports for operational reporting.
+* Documented the application architecture and workflows.
+* Added application screenshots to demonstrate the user interface and features.
+
+### Future Enhancements
+
+The following improvements can be considered for future versions:
+
+* Role-Based Access Control: Introduce separate permissions for administrators, builders, supervisors and workers.
+* Cloud Deployment: Deploy the application using a suitable cloud hosting platform.
+* Advanced Analytics: Add interactive charts and detailed workforce performance reports.
+* Automated Notifications: Introduce email or SMS notifications for safety alerts and important announcements.
+* Enhanced Security: Implement secure authentication, password hashing, CSRF protection and input validation.
+* Database Scalability: Migrate from SQLite to PostgreSQL or MySQL for larger deployments.
+* Mobile-Friendly Experience: Further optimize the interface for mobile devices.
+
+Project Repository
+
+GitHub: WorkerNexus – Industrial & Workforce Management
+
+Developer: Neh Modi
+
 ## Notes
 This is a local demonstration project with synthetic sample data. The login route is a prototype session selector, not production authentication. Do not use real worker personal data or deploy publicly without adding password hashing, authorization checks, CSRF protection, input validation, secure secret management and production hosting configuration.
 
